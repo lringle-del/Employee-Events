@@ -139,7 +139,10 @@ export default async function handler(req, res) {
         let all = await readJSON(KEY, null);
         if (!all) all = SEED;
         const existing = all[id] || { id };
-        const flyerUrl = `${SITE_BASE}/api/winter-events?flyerImage=${encodeURIComponent(id)}`;
+        // A version tag makes every upload its own unique URL -- the proxy route below
+        // caches images for an hour, so without this, a replacement flyer uploaded
+        // within that hour would keep getting served as the old cached one.
+        const flyerUrl = `${SITE_BASE}/api/winter-events?flyerImage=${encodeURIComponent(id)}&v=${Date.now()}`;
         all[id] = { ...existing, id, flyerPath, flyerContentType: contentType, flyerUrl };
         await writeJSON(KEY, all);
         return res.status(200).json({ ok: true, id, flyerUrl });
