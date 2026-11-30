@@ -728,7 +728,7 @@ function renderModal(){
     </div>`;
 
   const fixBanner = focusKey ? `<div class="fix-banner">✏️ <b>You're here to fix this email.</b> Edit the subject and/or body below -- for example, if emojis or special characters showed up wrong in the email you got, just delete and retype that part. When it looks right, click <b>"💾 Save &amp; Approve to Send"</b> and a fresh approval email will go out automatically.<br><br>Not sure how to fix it, or it's not something you can edit (like a display problem)? Click <b>"🚩 Flag for Liba"</b> instead and she'll take care of it.</div>` : "";
-  const addCustomBtn = `<button class="btn ghost" style="margin-top:4px" onclick="addCustomEmail('${e.id}')" title="Write a one-off email for this location -- same approval flow as everything else">+ Write a new email</button>`;
+  const addCustomBtn = `<button class="btn ghost" style="margin-top:4px" onclick="addCustomEmail('${e.id}')" title="Adds a blank email card below -- same approval flow as everything else">+ New Email</button>`;
   const emailsTab = e.giftOnly
     ? `<div style="font-size:13px;color:var(--muted)">No automated email for gift-only locations.</div>`
     : fixBanner + renderEmailBlocks(e, focusKey) + addCustomBtn;

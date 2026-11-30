@@ -710,7 +710,7 @@ function openModal(id,focusKey){
       </div>
       ${e.giftOnly ? `<div style="font-size:13px;color:var(--muted);margin-top:6px">No automated email for gift-only locations.</div>` : `<div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800;margin:4px 0 2px">Emails</div>
       ${emails}
-      <button class="btn ghost" style="margin-top:4px" onclick="addCustomEmail('${e.id}')" title="Write a one-off email for this location -- same approval flow as everything else">+ Write a new email</button>`}
+      <button class="btn ghost" style="margin-top:4px" onclick="addCustomEmail('${e.id}')" title="Adds a blank email card below -- same approval flow as everything else">+ New Email</button>`}
     </div>`;
   document.getElementById("backdrop").classList.add("show");
   document.body.style.overflow="hidden";
