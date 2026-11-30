@@ -1,5 +1,5 @@
 import { readJSON, writeJSON } from '../lib/blobstore.js';
-import { sendJob, tokenFor, audienceKey, pendingOnly, toHtml } from '../lib/sendJob.js';
+import { sendJob, tokenFor, contentFor, audienceKey, pendingOnly, toHtml } from '../lib/sendJob.js';
 
 const SKEY = 'schedule.json', AKEY = 'audiences.json', DKEY = 'directors.json';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -15,12 +15,17 @@ export default async function handler(req, res) {
   const id = (req.query && req.query.id) || '';
   const t = (req.query && req.query.t) || '';
   res.setHeader('content-type', 'text/html');
-  if (!id || t !== tokenFor(id)) return res.status(403).send(page('Invalid link', 'This approval link is not valid or has expired.'));
+  if (!id) return res.status(403).send(page('Invalid link', 'This approval link is not valid or has expired.'));
 
   const all = await readJSON(SKEY, {});
   const job = all[id];
   if (!job) return res.status(404).send(page('Not found', 'That reminder no longer exists.'));
   if (job.sentAt) return res.status(200).send(page('Already sent', 'This reminder has already gone out — nothing to do.'));
+  // The token is bound to the exact text that was in the job when this email was sent.
+  // If the wording was edited and re-saved since (a newer preview went out), this link
+  // is stale -- refuse it instead of silently releasing whatever is currently saved,
+  // which might not be what was actually reviewed in this email.
+  if (t !== tokenFor(id, contentFor(job))) return res.status(409).send(page('This link is out of date', 'The wording for this reminder was changed after this email was sent, so this link no longer matches it. Check your inbox for a newer approval email for this reminder, and approve that one instead.'));
 
   const auds = await readJSON(AKEY, {});
   const rsvps = job.onlyNonResponders ? await readJSON('rsvps.json', {}) : null;

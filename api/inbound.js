@@ -1,5 +1,5 @@
 import { readJSON, writeJSON } from '../lib/blobstore.js';
-import { sendJob, tokenFor } from '../lib/sendJob.js';
+import { sendJob, tokenFor, contentFor } from '../lib/sendJob.js';
 import { Resend } from 'resend';
 
 const SKEY = 'schedule.json', AKEY = 'audiences.json', DKEY = 'directors.json';
@@ -59,13 +59,14 @@ export default async function handler(req, res) {
   const eventId = parts.slice(1, parts.length - 2).join('.');
   const id = eventId + ':' + key;
 
-  if (token !== tokenFor(id)) return res.status(200).json({ ignored: 'bad token' });
-  if (fromRaw && !fromRaw.toLowerCase().includes(approverFor(eventId))) return res.status(200).json({ ignored: 'not from approver' });
-
   const all = await readJSON(SKEY, {});
   const job = all[id];
   if (!job) return res.status(200).json({ ignored: 'no such job' });
   if (job.sentAt) return res.status(200).json({ ok: true, note: 'already sent' });
+  // Bound to this job's exact current text -- a stale reply (to an older preview,
+  // before a re-save) must not approve whatever's currently saved instead.
+  if (token !== tokenFor(id, contentFor(job))) return res.status(200).json({ ignored: 'bad or stale token' });
+  if (fromRaw && !fromRaw.toLowerCase().includes(approverFor(eventId))) return res.status(200).json({ ignored: 'not from approver' });
 
   // Require the actual word "approved" in the reply -- a stray "ok" or "thanks" (or
   // any other reply to that thread) must never trigger a real send. Anything else is
