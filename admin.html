@@ -721,6 +721,7 @@ function renderModal(){
       <div class="info">📋 ${ac!=null?`<b>${ac}</b> emails uploaded`:"No list uploaded yet"}</div>
       <button class="btn" onclick="uploadList('${e.id}')" title="Select multiple files at once to combine them into one list -- this REPLACES the whole list">⬆ Replace list</button>
       <button class="btn" onclick="uploadList('${e.id}','add')" title="Adds new contacts to the list that's already saved, without removing anyone">➕ Add to list</button>
+      ${ac?`<button class="btn" onclick="viewList('${e.id}')" title="Show every email on this list (passcode needed)">👁 View list</button>`:""}
     </div>
     <div class="row-upload">
       <div class="info">${e.flyerUrl?`<img src="${esc(e.flyerUrl)}" class="flyer-thumb"> Flyer uploaded`:"No flyer uploaded yet"}</div>
