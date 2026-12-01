@@ -65,7 +65,8 @@ export default async function handler(req, res) {
   if (job.sentAt) return res.status(200).json({ ok: true, note: 'already sent' });
   // Bound to this job's exact current text -- a stale reply (to an older preview,
   // before a re-save) must not approve whatever's currently saved instead.
-  if (token !== tokenFor(id, contentFor(job))) return res.status(200).json({ ignored: 'bad or stale token' });
+  // Reply addresses carry the first 16 characters of the token (older ones the full 32).
+  if (token.length < 16 || !tokenFor(id, contentFor(job)).startsWith(token)) return res.status(200).json({ ignored: 'bad or stale token' });
   if (fromRaw && !fromRaw.toLowerCase().includes(approverFor(eventId))) return res.status(200).json({ ignored: 'not from approver' });
 
   // Require the actual word "approved" in the reply -- a stray "ok" or "thanks" (or
