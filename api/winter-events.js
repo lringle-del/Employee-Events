@@ -71,9 +71,15 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    let all = await readJSON(KEY, null);
-    if (!all) { all = SEED; await writeJSON(KEY, all); }
-    return res.status(200).json({ events: Object.values(all) });
+    try {
+      let all = await readJSON(KEY, null);
+      if (!all) { all = SEED; await writeJSON(KEY, all); }
+      return res.status(200).json({ events: Object.values(all) });
+    } catch (err) {
+      // Surface the real error instead of an opaque platform crash page, so a
+      // problem here can actually be diagnosed instead of just guessed at.
+      return res.status(500).json({ error: (err && err.message) || 'Failed to load events.' });
+    }
   }
 
   if (req.method === 'POST') {
