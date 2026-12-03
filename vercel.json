@@ -3,7 +3,10 @@
     { "path": "/api/cron", "schedule": "0 13 * * *" }
   ],
   "functions": {
-    "api/cron.js": { "maxDuration": 60 }
+    "api/cron.js": { "maxDuration": 300 },
+    "api/approve-send.js": { "maxDuration": 300 },
+    "api/inbound.js": { "maxDuration": 300 },
+    "api/schedule.js": { "maxDuration": 300 }
   },
   "redirects": [
     { "source": "/", "destination": "/dashboard.html" },
