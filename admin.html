@@ -545,7 +545,7 @@ function emailSection(e){
   const pl=getPL(e.id), dir=getDirector(e.id);
   const rs=winterReminders(e);
   return rs.map(r=>{
-    const t=template(e,r);
+    const t=cardText(e,r);
     const status=getStatus(e.id,r.key);
     const st=statusPill(status,r.date);
     const ac=audienceCount(e.label);
@@ -560,8 +560,8 @@ function emailSection(e){
       </div>
       <div class="em-body">
         <div class="edit-label">✏️ Edit the text below if you'd like to change the wording</div>
-        <input class="subj" id="subj:${e.id}:${r.key}" value="${esc(t.subject)}">
-        <textarea id="body:${e.id}:${r.key}">${esc(t.body)}</textarea>
+        <input class="subj" id="subj:${e.id}:${r.key}" value="${esc(t.subject)}" oninput="noteDraft('${e.id}','${r.key}')">
+        <textarea id="body:${e.id}:${r.key}" oninput="noteDraft('${e.id}','${r.key}')">${esc(t.body)}</textarea>
         <div class="em-foot">${controls}</div>
       </div>
     </div>`;
@@ -721,6 +721,7 @@ function renderModal(){
       <div class="info">📋 ${ac!=null?`<b>${ac}</b> emails uploaded`:"No list uploaded yet"}</div>
       <button class="btn" onclick="uploadList('${e.id}')" title="Select multiple files at once to combine them into one list -- this REPLACES the whole list">⬆ Replace list</button>
       <button class="btn" onclick="uploadList('${e.id}','add')" title="Adds new contacts to the list that's already saved, without removing anyone">➕ Add to list</button>
+      ${ac?`<button class="btn" onclick="viewList('${e.id}')" title="Show every email on this list (passcode needed)">👁 View list</button>`:""}
     </div>
     <div class="row-upload">
       <div class="info">${e.flyerUrl?`<img src="${esc(e.flyerUrl)}" class="flyer-thumb"> Flyer uploaded`:"No flyer uploaded yet"}</div>

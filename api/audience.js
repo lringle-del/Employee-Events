@@ -4,7 +4,7 @@ const KEY = 'audiences.json';
 
 /**
  * GET  /api/audience            -> { counts: { "<label>": <n>, ... } }   (no emails exposed)
- * POST /api/audience            -> save a state's list. Passcode-protected.
+ * POST /api/audience            -> save a state's list, or { action:"list", label } to read one. Passcode-protected.
  *   headers: x-send-passcode: <SEND_PASSCODE>
  *   body: { "label": "Oklahoma City, OK", "emails": ["a@x.com", ...] }
  */
@@ -23,6 +23,12 @@ export default async function handler(req, res) {
 
     let body = req.body;
     if (typeof body === 'string') { try { body = JSON.parse(body); } catch { return res.status(400).json({ error: 'Invalid JSON.' }); } }
+    // { action: "list", label } -> the saved emails for one list (passcode-protected).
+    if (body && body.action === 'list') {
+      if (!body.label) return res.status(400).json({ error: 'label is required.' });
+      const all = await readJSON(KEY, {});
+      return res.status(200).json({ label: body.label, emails: Array.isArray(all[body.label]) ? all[body.label] : [] });
+    }
     const label = body && body.label;
     const emails = body && body.emails;
     if (!label || !Array.isArray(emails)) return res.status(400).json({ error: 'label and emails[] are required.' });

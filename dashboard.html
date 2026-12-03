@@ -636,7 +636,7 @@ function openModal(id,focusKey){
   const rc=e.giftOnly?null:rsvpCount(id);
   const rs=winterReminders(e);
   const emailBlocks=rs.map(r=>{
-    const t=template(e,r);
+    const t=cardText(e,r);
     const status=getStatus(id,r.key);
     const st=statusPill(status,r.date);
     const ac=audienceCount(e.label);
@@ -651,8 +651,8 @@ function openModal(id,focusKey){
       </div>
       <div class="em-body">
         <div class="edit-label">✏️ Edit the text below if you'd like to change the wording</div>
-        <input class="subj" id="subj:${id}:${r.key}" value="${esc(t.subject)}">
-        <textarea id="body:${id}:${r.key}">${esc(t.body)}</textarea>
+        <input class="subj" id="subj:${id}:${r.key}" value="${esc(t.subject)}" oninput="noteDraft('${id}','${r.key}')">
+        <textarea id="body:${id}:${r.key}" oninput="noteDraft('${id}','${r.key}')">${esc(t.body)}</textarea>
         <div class="em-foot">${controls}</div>
       </div>
     </div>`;
@@ -696,7 +696,7 @@ function openModal(id,focusKey){
         <div><label>State director (BCC)</label><input id="direml" type="email" value="${esc(dir)}" placeholder="name@abtaba.com" onchange="saveDirector()"></div>
         <div>
           <label>Employee list</label>
-          <div style="font-size:13px;font-weight:600;padding-top:8px">${(()=>{const ac=audienceCount(e.label);return ac!=null?`<b>${ac}</b> emails uploaded`:"No list uploaded yet";})()} <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" onclick="uploadList('${e.id}')" title="Select multiple files at once to combine them into one list -- this REPLACES the whole list">⬆ Replace</button> <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" onclick="uploadList('${e.id}','add')" title="Adds new contacts to the list that's already saved, without removing anyone">➕ Add</button></div>
+          <div style="font-size:13px;font-weight:600;padding-top:8px">${(()=>{const ac=audienceCount(e.label);return ac!=null?`<b>${ac}</b> emails uploaded`:"No list uploaded yet";})()} <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" onclick="uploadList('${e.id}')" title="Select multiple files at once to combine them into one list -- this REPLACES the whole list">⬆ Replace</button> <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" onclick="uploadList('${e.id}','add')" title="Adds new contacts to the list that's already saved, without removing anyone">➕ Add</button>${audienceCount(e.label)?` <button class="btn ghost" style="padding:5px 10px;font-size:11.5px" onclick="viewList('${e.id}')" title="Show every email on this list (passcode needed)">👁 View list</button>`:""}</div>
         </div>
       </div>
       <div class="plbox" style="grid-template-columns:1fr">
